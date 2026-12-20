@@ -18,14 +18,20 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project   = "lab4"
+      Project   = "karool-lab4"
+      Owner     = "karool"
       Part      = "bootstrap"
       ManagedBy = "terraform"
     }
   }
 }
 
+data "aws_caller_identity" "current" {}
+
 locals {
+  # The TalTech account already has this login provider, and allows only one.
+  github_provider_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com"
+
   # GitHub includes the owner and repo IDs in the token subject. To look it up:
   # gh api repos/KarlErikOol/ICA0024-lab4/actions/oidc/customization/sub
   github_subject = "repo:KarlErikOol@230154391/ICA0024-lab4@1491744103"
@@ -57,18 +63,13 @@ resource "aws_s3_bucket_public_access_block" "state" {
 
 # --- GitHub Actions access, without stored keys ---
 
-resource "aws_iam_openid_connect_provider" "github" {
-  url            = "https://token.actions.githubusercontent.com"
-  client_id_list = ["sts.amazonaws.com"]
-}
-
 data "aws_iam_policy_document" "github_trust" {
   statement {
-    actions = ["sts:AssumeRoleWithWebIdentity"]
+    actions = ["sts:AssumeRoleWithWebIdentity", "sts:TagSession"]
 
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
+      identifiers = [local.github_provider_arn]
     }
 
     condition {
@@ -89,18 +90,26 @@ data "aws_iam_policy_document" "github_trust" {
   }
 }
 
+# The student account can create roles but not delete them, so after the lab
+# scripts/destroy.sh removes its permissions and leaves the empty role behind.
 resource "aws_iam_role" "github" {
-  name               = "lab4-github-actions"
+  name               = "karool-lab4-github-actions"
   assume_role_policy = data.aws_iam_policy_document.github_trust.json
 }
 
-# Covers what all four parts need: VPC, EC2, load balancers and CloudWatch.
-resource "aws_iam_role_policy_attachment" "ec2" {
-  role       = aws_iam_role.github.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2FullAccess"
-}
+data "aws_iam_policy_document" "github" {
+  # What the four parts need: VPC, servers, load balancer, dashboard and alarms.
+  statement {
+    actions   = ["ec2:*", "elasticloadbalancing:*", "cloudwatch:*"]
+    resources = ["*"]
 
-data "aws_iam_policy_document" "state" {
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = ["eu-north-1"]
+    }
+  }
+
   statement {
     actions   = ["s3:ListBucket"]
     resources = [aws_s3_bucket.state.arn]
@@ -113,10 +122,10 @@ data "aws_iam_policy_document" "state" {
   }
 }
 
-resource "aws_iam_role_policy" "state" {
-  name   = "terraform-state"
-  role   = aws_iam_role.github.id
-  policy = data.aws_iam_policy_document.state.json
+resource "aws_iam_role_policy" "github" {
+  name   = "lab4"
+  role   = aws_iam_role.github.name
+  policy = data.aws_iam_policy_document.github.json
 }
 
 output "role_arn" {
