@@ -24,9 +24,11 @@ and change `key`, e.g. to `app/terraform.tfstate`.
 
 ## First-time setup
 
-Done once, by one person logged in to the AWS account we use:
+Done once, by one person, in the shared TalTech account:
 
 ```bash
+export AWS_PROFILE=taltech   # your own SSO profile name
+aws sso login
 cd network/bootstrap
 terraform init
 terraform apply
@@ -35,15 +37,19 @@ gh workflow run network.yml --ref main -f action=apply
 ```
 
 The last command needs the pipeline to be on `main` already. Keep the
-`terraform.tfstate` file this creates in `network/bootstrap`: it is needed to
-delete the bucket and role after the lab, and it is not in git.
+`terraform.tfstate` file this creates in `network/bootstrap`: `destroy.sh` needs
+it, and it is not in git.
 
 ## Clean up
 
-Destroy monitoring and app first, then:
+[`scripts/destroy.sh`](../scripts/destroy.sh) destroys all parts in the right
+order, then the state bucket and the pipeline's permissions. Run it from an
+up-to-date `main`, on the computer that did the first-time setup:
 
 ```bash
-gh workflow run network.yml --ref main -f action=destroy
-# when that run has finished:
-cd network/bootstrap && terraform destroy
+export AWS_PROFILE=taltech && aws sso login
+./scripts/destroy.sh
 ```
+
+The role `karool-lab4-github-actions` stays, without permissions, because the
+student account can't delete roles.

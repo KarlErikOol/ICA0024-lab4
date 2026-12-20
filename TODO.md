@@ -5,6 +5,9 @@ examples, so feel free to do it differently.
 
 Never commit AWS keys or `.tfstate` files, the repo is public.
 
+We deploy to the shared TalTech account, so start every AWS name with
+`karool-lab4-` and don't touch anything else there.
+
 ## How to work
 
 Use a branch for every change, not `main`:
@@ -82,4 +85,4 @@ Needs 3 before it can deploy.
 - [ ] Practise the live demo
   - E.g. change the page text in a PR, merge it and show the pipeline deploy it
 - [ ] Destroy everything in AWS afterwards
-  - In this order: monitoring, app, network
+  - `./scripts/destroy.sh`, see the [network README](network/README.md#clean-up)
