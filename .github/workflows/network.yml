@@ -1,0 +1,95 @@
+# Pull request: check and plan. Merge to main: apply.
+# Run by hand on main: apply or destroy.
+# The AWS jobs are skipped until the repo variable AWS_ROLE_ARN is set.
+name: network
+
+on:
+  pull_request:
+    paths: ['network/**', '.github/workflows/network.yml']
+  push:
+    branches: [main]
+    paths: ['network/**', '.github/workflows/network.yml']
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do with the network
+        type: choice
+        options: [apply, destroy]
+        default: apply
+
+permissions:
+  contents: read
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17.0"
+
+      - name: Format
+        run: terraform fmt -check -recursive network
+
+      - name: Validate
+        run: |
+          for dir in network network/bootstrap; do
+            terraform -chdir="$dir" init -backend=false
+            terraform -chdir="$dir" validate
+          done
+
+  plan:
+    needs: check
+    if: github.event_name == 'pull_request' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # log in to AWS without stored keys
+    defaults:
+      run:
+        working-directory: network
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17.0"
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+
+      - run: terraform init
+      - run: terraform plan -lock-timeout=5m
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: network
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17.0"
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+
+      - run: terraform init
+      - name: Apply
+        if: inputs.action != 'destroy'
+        run: terraform apply -auto-approve -lock-timeout=5m
+      - name: Destroy
+        if: inputs.action == 'destroy'
+        run: terraform destroy -auto-approve -lock-timeout=5m
