@@ -20,7 +20,7 @@ git push -u origin network/add-vpc   # then open a PR on GitHub
 Someone else reviews the PR, then you merge it. Only writing your name in this
 file can go straight to `main`.
 
-## 1. Network (`network/`) - who: _free_
+## 1. Network (`network/`) - who: KarlErikOol
 
 - [ ] S3 bucket for shared Terraform state
   - One bucket for everyone, with a separate key per part, e.g. `network/terraform.tfstate`
