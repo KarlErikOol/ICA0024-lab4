@@ -29,10 +29,10 @@ file can go straight to `main`.
   - One bucket for everyone, with a separate key per part, e.g. `network/terraform.tfstate`
 - [x] AWS access for GitHub Actions
   - An IAM role through OIDC, or access keys saved in GitHub Secrets
-- [ ] VPC and public subnet
+- [x] VPC and public subnet
   - E.g. VPC `10.0.0.0/16`, subnet `10.0.1.0/24`, internet gateway, region `eu-north-1`
   - Outputs for the app: `vpc_id`, `public_subnet_ids`
-- [ ] Pipeline
+- [x] Pipeline
   - `.github/workflows/network.yml`: `fmt`, `validate` and `plan` on a PR, `apply` after merge
   - Runs only when `network/` changes, the other parts can copy it
 
