@@ -6,7 +6,7 @@ examples, so feel free to do it differently.
 Never commit AWS keys or `.tfstate` files, the repo is public.
 
 We deploy to the shared TalTech account, so start every AWS name with
-`karool-lab4-` and don't touch anything else there.
+`group3-lab4-` and don't touch anything else there.
 
 ## How to work
 

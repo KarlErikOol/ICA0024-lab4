@@ -10,7 +10,7 @@ terraform {
 
   # Shared by all parts of the lab; each part uses its own key.
   backend "s3" {
-    bucket       = "karool-lab4-tfstate"
+    bucket       = "group3-lab4-tfstate"
     key          = "network/terraform.tfstate"
     region       = "eu-north-1"
     use_lockfile = true

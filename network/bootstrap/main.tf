@@ -18,8 +18,8 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project   = "karool-lab4"
-      Owner     = "karool"
+      Project   = "group3-lab4"
+      Owner     = "group3"
       Part      = "bootstrap"
       ManagedBy = "terraform"
     }
@@ -40,7 +40,7 @@ locals {
 # --- Terraform state ---
 
 resource "aws_s3_bucket" "state" {
-  bucket        = "karool-lab4-tfstate"
+  bucket        = "group3-lab4-tfstate"
   force_destroy = true # so the cleanup after the lab can delete old state versions
 }
 
@@ -93,7 +93,7 @@ data "aws_iam_policy_document" "github_trust" {
 # The student account can create roles but not delete them, so after the lab
 # scripts/destroy.sh removes its permissions and leaves the empty role behind.
 resource "aws_iam_role" "github" {
-  name               = "karool-lab4-github-actions"
+  name               = "group3-lab4-github-actions"
   assume_role_policy = data.aws_iam_policy_document.github_trust.json
 }
 

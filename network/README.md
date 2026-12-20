@@ -9,7 +9,7 @@ A VPC (`10.0.0.0/16`) with one public subnet in `eu-north-1a`, deployed by the
 data "terraform_remote_state" "network" {
   backend = "s3"
   config = {
-    bucket = "karool-lab4-tfstate"
+    bucket = "group3-lab4-tfstate"
     key    = "network/terraform.tfstate"
     region = "eu-north-1"
   }
@@ -51,5 +51,5 @@ export AWS_PROFILE=taltech && aws sso login
 ./scripts/destroy.sh
 ```
 
-The role `karool-lab4-github-actions` stays, without permissions, because the
+The role `group3-lab4-github-actions` stays, without permissions, because the
 student account can't delete roles.

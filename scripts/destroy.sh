@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-bucket=karool-lab4-tfstate
+bucket=group3-lab4-tfstate
 parts="monitoring app network" # each one uses the next, so this order matters
 
 if ! aws sts get-caller-identity >/dev/null; then
@@ -58,5 +58,5 @@ terraform -chdir=network/bootstrap destroy \
 cat <<'EOF'
 
 Done. To check that nothing is left (terminated servers can show for an hour):
-  aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=karool-lab4 --region eu-north-1 --query 'ResourceTagMappingList[].ResourceARN'
+  aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=group3-lab4 --region eu-north-1 --query 'ResourceTagMappingList[].ResourceARN'
 EOF

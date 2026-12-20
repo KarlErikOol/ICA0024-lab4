@@ -3,8 +3,8 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project   = "karool-lab4"
-      Owner     = "karool"
+      Project   = "group3-lab4"
+      Owner     = "group3"
       Part      = "network"
       ManagedBy = "terraform"
     }
@@ -16,7 +16,7 @@ resource "aws_vpc" "main" {
   enable_dns_support   = true
   enable_dns_hostnames = true
 
-  tags = { Name = "karool-lab4-vpc" }
+  tags = { Name = "group3-lab4-vpc" }
 }
 
 resource "aws_subnet" "public" {
@@ -27,14 +27,14 @@ resource "aws_subnet" "public" {
   cidr_block              = each.value
   map_public_ip_on_launch = true
 
-  tags = { Name = "karool-lab4-public-${each.key}" }
+  tags = { Name = "group3-lab4-public-${each.key}" }
 }
 
 # Public means: a route to the internet gateway.
 resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
 
-  tags = { Name = "karool-lab4-igw" }
+  tags = { Name = "group3-lab4-igw" }
 }
 
 resource "aws_route_table" "public" {
@@ -45,7 +45,7 @@ resource "aws_route_table" "public" {
     gateway_id = aws_internet_gateway.main.id
   }
 
-  tags = { Name = "karool-lab4-public" }
+  tags = { Name = "group3-lab4-public" }
 }
 
 resource "aws_route_table_association" "public" {
