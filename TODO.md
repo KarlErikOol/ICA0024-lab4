@@ -25,9 +25,9 @@ file can go straight to `main`.
 
 ## 1. Network (`network/`) - who: KarlErikOol
 
-- [ ] S3 bucket for shared Terraform state
+- [x] S3 bucket for shared Terraform state
   - One bucket for everyone, with a separate key per part, e.g. `network/terraform.tfstate`
-- [ ] AWS access for GitHub Actions
+- [x] AWS access for GitHub Actions
   - An IAM role through OIDC, or access keys saved in GitHub Secrets
 - [ ] VPC and public subnet
   - E.g. VPC `10.0.0.0/16`, subnet `10.0.1.0/24`, internet gateway, region `eu-north-1`
