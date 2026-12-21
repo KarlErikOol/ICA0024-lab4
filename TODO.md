@@ -58,7 +58,7 @@ Needs 1 and 2 before it can deploy.
   - `.github/workflows/app.yml`, same steps as network
   - Could also start by itself after the network pipeline (`workflow_run`)
 
-## 4. Monitoring (`monitoring/`) - who: _free_
+## 4. Monitoring (`monitoring/`) - who: mpoldu
 
 Needs 3 before it can deploy.
 
