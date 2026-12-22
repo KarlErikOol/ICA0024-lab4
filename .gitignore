@@ -1,0 +1,6 @@
+# Terraform working files and state. Commit .terraform.lock.hcl, not these.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log

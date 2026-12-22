@@ -5,6 +5,9 @@ examples, so feel free to do it differently.
 
 Never commit AWS keys or `.tfstate` files, the repo is public.
 
+We deploy to the shared TalTech account, so start every AWS name with
+`group3-lab4-` and don't touch anything else there.
+
 ## How to work
 
 Use a branch for every change, not `main`:
@@ -22,14 +25,14 @@ file can go straight to `main`.
 
 ## 1. Network (`network/`) - who: KarlErikOol
 
-- [ ] S3 bucket for shared Terraform state
+- [x] S3 bucket for shared Terraform state
   - One bucket for everyone, with a separate key per part, e.g. `network/terraform.tfstate`
-- [ ] AWS access for GitHub Actions
+- [x] AWS access for GitHub Actions
   - An IAM role through OIDC, or access keys saved in GitHub Secrets
-- [ ] VPC and public subnet
+- [x] VPC and public subnet
   - E.g. VPC `10.0.0.0/16`, subnet `10.0.1.0/24`, internet gateway, region `eu-north-1`
   - Outputs for the app: `vpc_id`, `public_subnet_ids`
-- [ ] Pipeline
+- [x] Pipeline
   - `.github/workflows/network.yml`: `fmt`, `validate` and `plan` on a PR, `apply` after merge
   - Runs only when `network/` changes, the other parts can copy it
 
@@ -82,4 +85,4 @@ Needs 3 before it can deploy.
 - [ ] Practise the live demo
   - E.g. change the page text in a PR, merge it and show the pipeline deploy it
 - [ ] Destroy everything in AWS afterwards
-  - In this order: monitoring, app, network
+  - `./scripts/destroy.sh`, see the [network README](network/README.md#clean-up)
