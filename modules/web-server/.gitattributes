@@ -1,0 +1,2 @@
+# Runs on Linux, so keep Linux line endings on Windows too.
+*.tftpl text eol=lf

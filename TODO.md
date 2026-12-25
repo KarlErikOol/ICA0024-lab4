@@ -38,12 +38,12 @@ file can go straight to `main`.
 
 ## 2. Web server module (`modules/web-server/`) - who: karilina
 
-- [ ] EC2 instance with a simple web page
+- [x] EC2 instance with a simple web page
   - E.g. `t3.micro` that installs nginx in `user_data`, and a security group that opens port 80
   - Inputs: `name`, `vpc_id`, `subnet_id`. Outputs: `instance_id`, `public_ip`
-- [ ] Terraform test
+- [x] Terraform test
   - E.g. check that port 80 is open and the instance type is right
-- [ ] Pipeline
+- [x] Pipeline
   - `.github/workflows/modules.yml`: `fmt`, `validate` and `terraform test`, no deploy
 - [ ] Release tag `v1.0.0`
   - `git tag v1.0.0 && git push origin v1.0.0` on `main`, after the PR is merged
