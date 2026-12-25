@@ -36,7 +36,7 @@ file can go straight to `main`.
   - `.github/workflows/network.yml`: `fmt`, `validate` and `plan` on a PR, `apply` after merge
   - Runs only when `network/` changes, the other parts can copy it
 
-## 2. Web server module (`modules/web-server/`) - who: _free_
+## 2. Web server module (`modules/web-server/`) - who: karilina
 
 - [ ] EC2 instance with a simple web page
   - E.g. `t3.micro` that installs nginx in `user_data`, and a security group that opens port 80
