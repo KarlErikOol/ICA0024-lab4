@@ -1,0 +1,40 @@
+# Checks the modules on every pull request and on main. Nothing is deployed:
+# a module is released with a git tag and deployed by the part that uses it.
+name: modules
+
+on:
+  pull_request:
+    paths: ['modules/**', '.github/workflows/modules.yml']
+  push:
+    branches: [main]
+    paths: ['modules/**', '.github/workflows/modules.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  AWS_REGION: eu-north-1
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17.0"
+
+      - name: Format
+        run: terraform fmt -check -recursive modules
+
+      - name: Init
+        run: terraform -chdir=modules/web-server init
+
+      - name: Validate
+        run: terraform -chdir=modules/web-server validate
+
+      - name: Test
+        run: terraform -chdir=modules/web-server test
