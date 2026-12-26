@@ -1,0 +1,12 @@
+# The owner of a part is asked to review every PR that changes it.
+# Add the app owner when someone takes the app job.
+
+/network/                         @KarlErikOol
+/scripts/                         @KarlErikOol
+/.github/workflows/network.yml    @KarlErikOol
+
+/modules/                         @karilina
+/.github/workflows/modules.yml    @karilina
+
+/monitoring/                      @mpoldu
+/.github/workflows/monitoring.yml @mpoldu
