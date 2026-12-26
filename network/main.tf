@@ -12,6 +12,8 @@ provider "aws" {
 }
 
 resource "aws_vpc" "main" {
+  #checkov:skip=CKV2_AWS_11:flow logs need permissions the student account doesn't give, and nothing would read them
+  #checkov:skip=CKV2_AWS_12:no server uses the default security group, each one gets its own (modules/web-server)
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
@@ -20,6 +22,7 @@ resource "aws_vpc" "main" {
 }
 
 resource "aws_subnet" "public" {
+  #checkov:skip=CKV_AWS_130:public on purpose, the web servers must be reachable from the internet
   for_each = var.public_subnets
 
   vpc_id                  = aws_vpc.main.id

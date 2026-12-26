@@ -1,5 +1,5 @@
-# Pull request: check and plan. Merge to main: apply.
-# Run by hand on main: apply or destroy.
+# Pull request: check, plan, and post the plan as a PR comment.
+# Merge to main: apply. Run by hand on main: apply or destroy.
 # The AWS jobs are skipped until the repo variable AWS_ROLE_ARN is set.
 name: network
 
@@ -43,13 +43,37 @@ jobs:
             terraform -chdir="$dir" validate
           done
 
+      # Mistakes validate can't see, e.g. unused variables or invalid AWS values.
+      - uses: terraform-linters/setup-tflint@v6
+      - name: tflint
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # for downloading the AWS plugin
+        run: |
+          config="$PWD/network/.tflint.hcl"
+          tflint --init --config="$config"
+          for dir in network network/bootstrap; do
+            tflint --chdir="$dir" --config="$config"
+          done
+
+      # Security problems, e.g. open ports or public buckets.
+      # Skipped rules are explained next to the resource (#checkov:skip).
+      - name: checkov
+        uses: bridgecrewio/checkov-action@v12.3142.0
+        with:
+          directory: network
+          framework: terraform
+          quiet: true
+          compact: true
+          output_format: cli
+
   plan:
     needs: check
     if: github.event_name == 'pull_request' && vars.AWS_ROLE_ARN != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # log in to AWS without stored keys
+      id-token: write      # log in to AWS without stored keys
+      pull-requests: write # post the plan as a comment
     defaults:
       run:
         working-directory: network
@@ -58,13 +82,46 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "~1.17.0"
+          terraform_wrapper: false
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: eu-north-1
 
       - run: terraform init
-      - run: terraform plan -lock-timeout=5m
+      - run: terraform plan -lock-timeout=5m -out=tfplan
+
+      # One comment per part, updated on every push to the PR.
+      - name: Comment the plan on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          LOG: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marker="<!-- plan: network -->"
+          plan=$(terraform show -no-color tfplan)
+          summary=$(grep -E '^(Plan:|No changes)' <<<"$plan" || echo "see the log")
+          summary=${summary#Plan: }
+          body="$marker
+          ### Network plan: $summary
+
+          <details><summary>What will change in AWS</summary>
+
+          \`\`\`
+          ${plan:0:60000}
+          \`\`\`
+          </details>
+
+          For commit ${SHA:0:7}. [Pipeline log]($LOG)"
+
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | tail -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null
+          fi
 
   deploy:
     needs: check
