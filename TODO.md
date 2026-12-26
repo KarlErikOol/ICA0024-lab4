@@ -10,8 +10,7 @@ We deploy to the shared TalTech account, so start every AWS name with
 
 ## How to work
 
-Every change goes through a branch and a pull request (PR), not straight to `main`.
-Name the branch after your part and what you do:
+Every change gets its own branch and a pull request (PR):
 
 ```bash
 git switch main && git pull
@@ -21,14 +20,7 @@ git commit -m "feat(network): add VPC"
 git push -u origin network/add-vpc   # then open a PR on GitHub
 ```
 
-Then:
-
-1. Ask someone else to review. The owner of the part you change is asked automatically.
-2. Fix what they find, in new commits on the same branch.
-3. When they approve, merge with **Create a merge commit** (not squash, so every
-   commit stays in the history) and delete the branch.
-
-Only writing your name or ticking a box in this file can go straight to `main`.
+Someone else approves the PR, then you merge it.
 
 ## 1. Network (`network/`) - who: KarlErikOol
 
