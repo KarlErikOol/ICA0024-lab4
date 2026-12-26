@@ -1,5 +1,5 @@
 # The owner of a part is asked to review every PR that changes it.
-# Add the app owner when someone takes the app job.
+# App and monitoring have their own repos.
 
 /network/                         @KarlErikOol
 /scripts/                         @KarlErikOol
@@ -7,6 +7,3 @@
 
 /modules/                         @karilina
 /.github/workflows/modules.yml    @karilina
-
-/monitoring/                      @mpoldu
-/.github/workflows/monitoring.yml @mpoldu
