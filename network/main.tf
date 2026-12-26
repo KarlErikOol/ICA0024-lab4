@@ -20,6 +20,7 @@ resource "aws_vpc" "main" {
 }
 
 resource "aws_subnet" "public" {
+  #checkov:skip=CKV_AWS_130:public on purpose, the web servers must be reachable from the internet
   for_each = var.public_subnets
 
   vpc_id                  = aws_vpc.main.id

@@ -43,6 +43,29 @@ jobs:
             terraform -chdir="$dir" validate
           done
 
+      # Mistakes validate can't see, e.g. unused variables or invalid AWS values.
+      - uses: terraform-linters/setup-tflint@v6
+      - name: tflint
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # for downloading the AWS plugin
+        run: |
+          config="$PWD/network/.tflint.hcl"
+          tflint --init --config="$config"
+          for dir in network network/bootstrap; do
+            tflint --chdir="$dir" --config="$config"
+          done
+
+      # Security problems, e.g. open ports or public buckets.
+      # Skipped rules are explained next to the resource (#checkov:skip).
+      - name: checkov
+        uses: bridgecrewio/checkov-action@v12.3142.0
+        with:
+          directory: network
+          framework: terraform
+          quiet: true
+          compact: true
+          output_format: cli
+
   plan:
     needs: check
     if: github.event_name == 'pull_request' && vars.AWS_ROLE_ARN != ''

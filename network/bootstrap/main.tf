@@ -64,6 +64,7 @@ resource "aws_s3_bucket_public_access_block" "state" {
 # --- GitHub Actions access, without stored keys ---
 
 data "aws_iam_policy_document" "github_trust" {
+  #checkov:skip=CKV_AWS_358:checkov doesn't know GitHub's subject format with IDs; the condition below allows only this repo
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity", "sts:TagSession"]
 
