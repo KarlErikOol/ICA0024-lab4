@@ -40,6 +40,11 @@ locals {
 # --- Terraform state ---
 
 resource "aws_s3_bucket" "state" {
+  #checkov:skip=CKV_AWS_18:access logs would need a second bucket, and only our pipeline uses this one
+  #checkov:skip=CKV_AWS_144:a copy in another region is too much for a lab's state
+  #checkov:skip=CKV_AWS_145:AWS already encrypts it by default (SSE-S3); a KMS key costs extra
+  #checkov:skip=CKV2_AWS_61:old state versions are tiny, and the bucket is deleted after the lab
+  #checkov:skip=CKV2_AWS_62:nobody needs to be notified when the state changes
   bucket        = "group3-lab4-tfstate"
   force_destroy = true # so the cleanup after the lab can delete old state versions
 }
@@ -64,6 +69,7 @@ resource "aws_s3_bucket_public_access_block" "state" {
 # --- GitHub Actions access, without stored keys ---
 
 data "aws_iam_policy_document" "github_trust" {
+  #checkov:skip=CKV_AWS_358:checkov doesn't know GitHub's subject format with IDs; the condition below allows only this repo
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity", "sts:TagSession"]
 
