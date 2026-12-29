@@ -10,7 +10,7 @@ We deploy to the shared TalTech account, so start every AWS name with
 
 ## How to work
 
-Use a branch for every change, not `main`:
+Every change gets its own branch and a pull request (PR):
 
 ```bash
 git switch main && git pull
@@ -20,8 +20,7 @@ git commit -m "feat(network): add VPC"
 git push -u origin network/add-vpc   # then open a PR on GitHub
 ```
 
-Someone else reviews the PR, then you merge it. Only writing your name in this
-file can go straight to `main`.
+Someone else approves the PR, then you merge it.
 
 ## 1. Network (`network/`) - who: KarlErikOol
 
@@ -48,7 +47,7 @@ file can go straight to `main`.
 - [ ] Release tag `v1.0.0`
   - `git tag v1.0.0 && git push origin v1.0.0` on `main`, after the PR is merged
 
-## 3. App (`app/`) - who: _free_
+## 3. App ([ICA0024-lab4-app](https://github.com/KarlErikOol/ICA0024-lab4-app)) - who: _free_
 
 Needs 1 and 2 before it can deploy.
 
@@ -58,10 +57,9 @@ Needs 1 and 2 before it can deploy.
 - [ ] Output the app URL
   - E.g. `app_url = "http://<public_ip>"`, and `instance_ids` for monitoring
 - [ ] Pipeline
-  - `.github/workflows/app.yml`, same steps as network
-  - Could also start by itself after the network pipeline (`workflow_run`)
+  - `.github/workflows/app.yml` in the app repo, copied from `network.yml` (see the app repo's README)
 
-## 4. Monitoring (`monitoring/`) - who: mpoldu
+## 4. Monitoring ([ICA0024-lab4-monitoring](https://github.com/KarlErikOol/ICA0024-lab4-monitoring)) - who: mpoldu
 
 Needs 3 before it can deploy.
 
@@ -69,8 +67,7 @@ Needs 3 before it can deploy.
   - Read `instance_ids` with `terraform_remote_state`
   - E.g. graphs for CPU and network traffic, alarms for CPU over 80% and failed status checks
 - [ ] Pipeline
-  - `.github/workflows/monitoring.yml`, same steps as network
-  - Could also start by itself after the app pipeline
+  - `.github/workflows/monitoring.yml` in the monitoring repo, copied from `network.yml` (see its README)
 
 ## Together, when all parts work
 
