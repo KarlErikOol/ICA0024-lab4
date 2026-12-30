@@ -35,6 +35,13 @@ locals {
   # GitHub includes the owner and repo IDs in the token subject. To look it up:
   # gh api repos/KarlErikOol/ICA0024-lab4/actions/oidc/customization/sub
   github_subject = "repo:KarlErikOol@230154391/ICA0024-lab4@1491744103"
+
+  # The app and monitoring repos. They have their own role, because the student
+  # account can't change the trust policy of a role that already exists.
+  other_repo_subjects = [
+    "repo:KarlErikOol@230154391/ICA0024-lab4-app@1512953768",
+    "repo:KarlErikOol@230154391/ICA0024-lab4-monitoring@1512956650",
+  ]
 }
 
 # --- Terraform state ---
@@ -134,7 +141,52 @@ resource "aws_iam_role_policy" "github" {
   policy = data.aws_iam_policy_document.github.json
 }
 
+# --- The same access for the app and monitoring repos ---
+
+data "aws_iam_policy_document" "other_repos_trust" {
+  #checkov:skip=CKV_AWS_358:checkov doesn't know GitHub's subject format with IDs; the condition below allows only the app and monitoring repos
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity", "sts:TagSession"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [local.github_provider_arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    # Only these repos, and only from main (apply) or a pull request (plan).
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values = flatten([
+        for repo in local.other_repo_subjects : ["${repo}:ref:refs/heads/main", "${repo}:pull_request"]
+      ])
+    }
+  }
+}
+
+resource "aws_iam_role" "other_repos" {
+  name               = "group3-lab4-github-actions-repos"
+  assume_role_policy = data.aws_iam_policy_document.other_repos_trust.json
+}
+
+resource "aws_iam_role_policy" "other_repos" {
+  name   = "lab4"
+  role   = aws_iam_role.other_repos.name
+  policy = data.aws_iam_policy_document.github.json
+}
+
 output "role_arn" {
-  description = "Save as the AWS_ROLE_ARN variable in the GitHub repo."
+  description = "Save as the AWS_ROLE_ARN variable in this repo."
   value       = aws_iam_role.github.arn
+}
+
+output "other_repos_role_arn" {
+  description = "Save as the AWS_ROLE_ARN variable in the app and monitoring repos."
+  value       = aws_iam_role.other_repos.arn
 }

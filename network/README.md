@@ -33,6 +33,9 @@ cd network/bootstrap
 terraform init
 terraform apply
 gh variable set AWS_ROLE_ARN --body "$(terraform output -raw role_arn)"
+for repo in ICA0024-lab4-app ICA0024-lab4-monitoring; do
+  gh variable set AWS_ROLE_ARN -R "KarlErikOol/$repo" --body "$(terraform output -raw other_repos_role_arn)"
+done
 gh workflow run network.yml --ref main -f action=apply
 ```
 
@@ -51,5 +54,10 @@ export AWS_PROFILE=taltech && aws sso login
 ./scripts/destroy.sh
 ```
 
-The role `group3-lab4-github-actions` stays, without permissions, because the
-student account can't delete roles.
+App and monitoring are destroyed from their own repos, so clone
+[ICA0024-lab4-app](https://github.com/KarlErikOol/ICA0024-lab4-app) and
+[ICA0024-lab4-monitoring](https://github.com/KarlErikOol/ICA0024-lab4-monitoring)
+next to this repo first.
+
+The roles `group3-lab4-github-actions` and `group3-lab4-github-actions-repos`
+stay, without permissions, because the student account can't delete roles.
