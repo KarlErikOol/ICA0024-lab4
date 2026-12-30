@@ -144,6 +144,7 @@ resource "aws_iam_role_policy" "github" {
 # --- The same access for the app and monitoring repos ---
 
 data "aws_iam_policy_document" "other_repos_trust" {
+  #checkov:skip=CKV_AWS_358:checkov doesn't know GitHub's subject format with IDs; the condition below allows only the app and monitoring repos
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity", "sts:TagSession"]
 
